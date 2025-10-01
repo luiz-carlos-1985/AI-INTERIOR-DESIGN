@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interior Designer</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="alternate icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon.svg">
+    <meta name="theme-color" content="#8b5cf6">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInFromRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .slide-left { animation: slideInFromLeft 0.8s ease-out; }
+        .slide-right { animation: slideInFromRight 0.8s ease-out; }
+        
+        .upload-area {
+            border: 3px dashed #d1d5db;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #8b5cf6;
+            background-color: #f3f4f6;
+        }
+        .upload-area.dragover {
+            border-color: #8b5cf6;
+            background-color: #ede9fe;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse-animation { animation: pulse 2s infinite; }
+        body { font-family: 'Inter', sans-serif; }
+        h1 { line-height: 1.1; padding-bottom: 0.2em; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-100 via-pink-50 to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 min-h-screen transition-colors duration-300">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12 slide-left">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-lg">
+                        <span class="text-sm font-semibold text-purple-600" id="planBadge">FREE PLAN</span>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-lg">
+                        <span class="text-sm text-gray-600 dark:text-gray-300" id="usageCounter">0/3 designs</span>
+                    </div>
+                </div>
+                
+                <!-- Auth Section -->
+                <div id="authSection" class="flex items-center space-x-2">
+                    <button onclick="window.authManager.showAuthModal('login')" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white px-4 py-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600 transition-all text-sm font-semibold">
+                        Login
+                    </button>
+                    <button onclick="window.authManager.showAuthModal('register')" class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-purple-700 transition-all text-sm font-semibold">
+                        Criar Conta
+                    </button>
+                </div>
+                
+                <!-- User Section -->
+                <div id="userSection" class="hidden flex items-center space-x-2">
+                    <div class="bg-white dark:bg-gray-800 px-4 py-2 rounded-full shadow-lg">
+                        <span class="text-sm text-gray-600 dark:text-gray-300">Olá, <span id="userName" class="font-semibold"></span></span>
+                    </div>
+                    <button id="startTrialBtn" onclick="window.authManager.showTrialModal()" class="bg-green-600 text-white px-4 py-2 rounded-full hover:bg-green-700 transition-all text-sm font-semibold">
+                        Teste Grátis
+                    </button>
+                    <button onclick="window.location.href='pricing.html'" class="bg-purple-600 text-white px-4 py-2 rounded-full hover:bg-purple-700 transition-all text-sm font-semibold">
+                        Upgrade
+                    </button>
+                    <button onclick="window.authManager.logout()" class="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white px-3 py-2 rounded-full hover:bg-gray-300 dark:hover:bg-gray-600 transition-all text-sm">
+                        Sair
+                    </button>
+                </div>
+            </div>
+            <h1 class="text-7xl font-black bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 bg-clip-text text-transparent mb-4 tracking-tight">
+                🏡✨ AI Interior Designer Pro
+            </h1>
+            <p class="text-2xl text-gray-600 dark:text-gray-200 mb-2 font-medium">Transforme seus ambientes com inteligência artificial</p>
+            <p class="text-lg text-purple-600 dark:text-purple-400 font-semibold">🚀 Designs profissionais em segundos</p>
+        </header>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Painel de Upload -->
+                <div class="slide-left">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 transition-colors duration-300">
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center">
+                            📸 Upload da Foto do Ambiente
+                        </h2>
+                        
+                        <div id="uploadArea" class="upload-area rounded-xl p-12 text-center mb-6 cursor-pointer">
+                            <div id="uploadContent">
+                                <div class="text-6xl mb-4">📷</div>
+                                <p class="text-lg text-gray-600 dark:text-gray-100 mb-2">Clique ou arraste uma foto aqui</p>
+                                <p class="text-sm text-gray-500 dark:text-gray-200">Formatos: JPG, PNG, WebP (máx. 10MB)</p>
+                            </div>
+                            <input type="file" id="fileInput" class="hidden" accept="image/*" aria-label="Selecionar arquivo de imagem">
+                        </div>
+
+                        <div id="imagePreview" class="hidden mb-6">
+                            <img id="previewImg" class="w-full rounded-xl shadow-lg" alt="Preview">
+                        </div>
+
+                        <!-- Opções de Design -->
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-100 mb-3">Estilo de Design:</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button class="style-btn bg-gradient-to-r from-blue-100 to-blue-200 p-4 rounded-lg hover:scale-105 transition-all" data-style="moderno">
+                                        🏢 Moderno
+                                    </button>
+                                    <button class="style-btn bg-gradient-to-r from-green-100 to-green-200 p-4 rounded-lg hover:scale-105 transition-all" data-style="minimalista">
+                                        ⚪ Minimalista
+                                    </button>
+                                    <button class="style-btn bg-gradient-to-r from-yellow-100 to-yellow-200 p-4 rounded-lg hover:scale-105 transition-all" data-style="rustico">
+                                        🌲 Rústico
+                                    </button>
+                                    <button class="style-btn bg-gradient-to-r from-pink-100 to-pink-200 p-4 rounded-lg hover:scale-105 transition-all" data-style="vintage">
+                                        🕰️ Vintage
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-100 mb-3">Paleta de Cores:</label>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <button class="color-btn bg-gradient-to-r from-gray-200 to-gray-300 p-3 rounded-lg hover:scale-105 transition-all" data-color="neutro">
+                                        Neutro
+                                    </button>
+                                    <button class="color-btn bg-gradient-to-r from-blue-200 to-blue-300 p-3 rounded-lg hover:scale-105 transition-all" data-color="frio">
+                                        Frio
+                                    </button>
+                                    <button class="color-btn bg-gradient-to-r from-orange-200 to-red-300 p-3 rounded-lg hover:scale-105 transition-all" data-color="quente">
+                                        Quente
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-100 mb-3">Orçamento:</label>
+                                <select id="budget" class="w-full p-3 border-2 border-purple-200 rounded-lg focus:border-purple-500" aria-label="Selecionar faixa de orçamento">
+                                    <option value="baixo">Baixo (até R$ 5.000)</option>
+                                    <option value="medio">Médio (R$ 5.000 - R$ 15.000)</option>
+                                    <option value="alto">Alto (R$ 15.000 - R$ 50.000)</option>
+                                    <option value="premium">Premium (acima de R$ 50.000)</option>
+                                </select>
+                            </div>
+
+                            <button id="designBtn" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-4 rounded-xl hover:scale-105 transition-all font-bold text-lg pulse-animation disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                ✨ Gerar Design com IA
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel de Resultados -->
+                <div class="slide-right">
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 transition-colors duration-300">
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-6 flex items-center">
+                            🎨 Designs Gerados
+                        </h2>
+                        
+                        <div id="loadingSpinner" class="hidden text-center py-12">
+                            <div class="inline-block animate-spin rounded-full h-16 w-16 border-b-4 border-purple-600"></div>
+                            <p class="mt-4 text-gray-600 dark:text-gray-100 text-lg">Criando designs incríveis...</p>
+                        </div>
+
+                        <div id="resultsContainer">
+                            <div class="text-center py-16 text-gray-500">
+                                <div class="text-8xl mb-6">🏡</div>
+                                <p class="text-lg dark:text-gray-100">Faça upload de uma foto para começar!</p>
+                                <p class="text-sm mt-2 dark:text-gray-200">Nossa IA criará designs personalizados para você.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+    <script src="advanced-rendering.js"></script>
+</body>
+</html>

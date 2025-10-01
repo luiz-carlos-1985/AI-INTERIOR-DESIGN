@@ -1,0 +1,20 @@
+{
+  "name": "ai-interior-designer",
+  "version": "1.0.0",
+  "description": "AI Interior Designer Application",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 3000",
+    "dev": "nodemon server.js",
+    "server": "node server.js"
+  },
+  "keywords": ["ai", "interior", "design"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
